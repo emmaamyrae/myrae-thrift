@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Catalog - Myrae Thrift</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-amber-50/30 text-amber-950 min-h-screen flex flex-col justify-between">
+
+  <header id="main-header"></header>
+
+  <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+      <div>
+        <h1 class="text-3xl font-bold" id="catalog-title">Thrift Catalog</h1>
+        <p class="text-xs text-amber-800 mt-1">Discover curated mid-range clothing for all ages and genders</p>
+      </div>
+      <!-- Search Input -->
+      <input type="text" id="search-input" placeholder="Search item, size, category..." class="w-full md:w-64 p-2.5 text-sm bg-white border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <!-- Sidebar Filters -->
+      <aside class="bg-white p-5 rounded-xl border border-amber-200/80 shadow-sm h-fit space-y-4">
+        <h2 class="font-bold text-sm uppercase tracking-wider text-amber-900">Categories</h2>
+        <div class="space-y-2 text-sm">
+          <a href="shop.html?cat=all" class="block p-2 rounded hover:bg-amber-100 font-medium">All Thrift Items</a>
+          <a href="shop.html?cat=seniors" class="block p-2 rounded hover:bg-amber-100 font-medium">Seniors & Adaptive</a>
+          <a href="shop.html?cat=adults" class="block p-2 rounded hover:bg-amber-100 font-medium">Adults</a>
+          <a href="shop.html?cat=youth" class="block p-2 rounded hover:bg-amber-100 font-medium">Youth & Teens</a>
+          <a href="shop.html?cat=kids" class="block p-2 rounded hover:bg-amber-100 font-medium">Kids & Toddlers</a>
+        </div>
+      </aside>
+
+      <!-- Product Cards Grid -->
+      <section class="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="products-grid">
+        <!-- Products populated dynamically -->
+      </section>
+    </div>
+  </main>
+
+  <footer id="main-footer"></footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/header-footer.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const categoryParam = urlParams.get('cat') || 'all';
+
+      const grid = document.getElementById("products-grid");
+      const searchInput = document.getElementById("search-input");
+
+      function renderGrid(filterText = "") {
+        const filtered = PRODUCTS_DATA.filter(p => {
+          const matchesCategory = categoryParam === 'all' || p.category === categoryParam;
+          const matchesSearch = p.name.toLowerCase().includes(filterText.toLowerCase()) ||
+                                p.description.toLowerCase().includes(filterText.toLowerCase());
+          return matchesCategory && matchesSearch;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `<p class="col-span-full py-12 text-center text-amber-800 text-sm">No items found matching your criteria.</p>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(p => `
+          <div class="product-card bg-white rounded-xl border border-amber-200/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="relative h-48 bg-amber-100 overflow-hidden">
+                <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover">
+                <span class="absolute top-2 right-2 bg-amber-900 text-amber-50 text-[10px] font-bold px-2 py-0.5 rounded">${p.badge}</span>
+              </div>
+              <div class="p-4">
+                <div class="flex justify-between items-center text-xs text-amber-800 mb-1">
+                  <span>Size: ${p.size}</span>
+                  <span>Condition: ${p.condition}</span>
+                </div>
+                <h3 class="font-bold text-base mb-1 text-amber-950">${p.name}</h3>
+                <p class="text-xs text-amber-800 line-clamp-2 mb-3">${p.description}</p>
+                <p class="text-amber-900 font-extrabold text-lg">KSh ${p.price.toLocaleString()}</p>
+              </div>
+            </div>
+            <div class="p-4 pt-0">
+              <button onclick="addToCart('${p.id}')" class="w-full py-2 bg-amber-900 hover:bg-amber-800 text-amber-50 font-bold rounded-lg text-xs transition">Add to Cart</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      searchInput.addEventListener("input", (e) => renderGrid(e.target.value));
+      renderGrid();
+    });
+  </script>
+</body>
+</html>
