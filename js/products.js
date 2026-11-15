@@ -194,7 +194,7 @@ const PRODUCTS_DATA = [
     badge: "Supportive",
     size: "38,39,41,42,43 EU",
     condition: "Excellent",
-    image: "mt15.jpeg",
+    image: "/IMAGES/mt15.jpeg",
     description: "Wide-fit slip-on shoes with high-grip rubber soles and cushioned insoles."
   },
   {
@@ -538,3 +538,16 @@ const PRODUCTS_DATA = [
     description: "Quick-dry mesh shorts with elastic waistband."
   }
 ];
+
+PRODUCTS_DATA.forEach(product => {
+  if (!/^https?:\/\//i.test(product.image)) {
+    product.image = product.image.replace(/^\/+/, "");
+    if (!product.image.startsWith("IMAGES/")) {
+      product.image = `IMAGES/${product.image}`;
+    }
+  }
+});
+
+if (typeof module !== "undefined") {
+  module.exports = { PRODUCTS_DATA };
+}

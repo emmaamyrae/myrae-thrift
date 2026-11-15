@@ -53,6 +53,8 @@ document.addEventListener("DOMContentLoaded", () => {
           <div>
             <h4 class="text-white font-semibold text-sm mb-3">Customer Support</h4>
             <p class="text-xs text-amber-300">Email: support@myraethrift.com</p>
+            <p class="text-xs text-amber-300 mt-1">Phone: <a href="tel:+254716943350" class="hover:underline">+254 716 943 350</a></p>
+            <p class="text-xs text-amber-300 mt-1"><a href="https://wa.me/254716943350" target="_blank" rel="noopener noreferrer" class="hover:underline">Chat with us on WhatsApp</a></p>
             <p class="text-xs text-amber-300 mt-1">Pay with M-Pesa, Card, or Mobile Wallet</p>
           </div>
         </div>

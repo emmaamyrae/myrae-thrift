@@ -51,6 +51,8 @@
               <span>Card / Other</span>
             </label>
           </div>
+          <label for="mpesa-phone" class="block text-xs font-semibold text-amber-900 mb-1">M-Pesa phone number</label>
+          <input id="mpesa-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712 345 678" class="w-full p-2.5 text-sm bg-white border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
         </div>
 
         <!-- Action Button -->
@@ -71,8 +73,7 @@
   <script src="js/header-footer.js"></script>
 
   <script>
-    // Point this to your active Node.js express backend server
-    const BACKEND_API_URL = "http://localhost:3000/api/stkpush";
+    const BACKEND_API_URL = `${(window.MYRAE_API_URL || "http://localhost:3000").replace(/\/+$/, "")}/api/stkpush`;
 
     // Safe retrieval of cart items from local storage
     function fetchCart() {
@@ -144,6 +145,16 @@
       renderCart();
     }
 
+    async function waitForPayment(checkoutRequestId) {
+      for (let attempt = 0; attempt < 30; attempt += 1) {
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        const response = await fetch(`${BACKEND_API_URL}/${encodeURIComponent(checkoutRequestId)}`);
+        const result = await response.json();
+        if (result.status === "paid" || result.status === "failed") return result;
+      }
+      return { status: "pending" };
+    }
+
     async function handleCheckout() {
       const cart = fetchCart();
       if (cart.length === 0) {
@@ -151,18 +162,16 @@
         return;
       }
 
-      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      const delivery = subtotal > 0 ? 250 : 0;
-      const totalAmount = subtotal + delivery;
-
       const selectedMethod = document.querySelector('input[name="payment-method"]:checked').value;
       const statusMsg = document.getElementById("payment-status-msg");
       const btn = document.getElementById("checkout-btn");
 
       if (selectedMethod === "mpesa") {
-        const rawPhone = prompt("Enter M-Pesa Phone Number (e.g. 0708374149 or 254708374149):");
-        if (!rawPhone) {
-          alert("A valid M-Pesa phone number is required.");
+        const rawPhone = document.getElementById("mpesa-phone").value;
+        if (!rawPhone.trim()) {
+          statusMsg.className = "mt-3 text-xs text-center font-semibold text-red-600 block";
+          statusMsg.textContent = "Enter the M-Pesa phone number to continue.";
+          document.getElementById("mpesa-phone").focus();
           return;
         }
 
@@ -174,7 +183,8 @@
 
         // Validate 12-digit Kenyan phone format (2547... or 2541...)
         if (!/^254[17]\d{8}$/.test(formattedPhone)) {
-          alert("Invalid phone number format. Please enter a valid number (e.g., 0708374149).");
+          statusMsg.className = "mt-3 text-xs text-center font-semibold text-red-600 block";
+          statusMsg.textContent = "Enter a valid Kenyan number, for example 0712345678.";
           return;
         }
 
@@ -191,20 +201,32 @@
             },
             body: JSON.stringify({
               phone: formattedPhone,
-              amount: totalAmount
+              items: cart.map(item => ({ id: item.id, quantity: item.quantity }))
             })
           });
 
           const result = await response.json();
 
           if (response.ok && result.success) {
-            statusMsg.className = "mt-3 text-xs text-center font-semibold text-emerald-700 block";
-            statusMsg.textContent = "STK Push sent! Please enter your PIN on your phone.";
-            alert("STK Push prompt sent! Check your phone and enter your M-Pesa PIN.");
-            
-            // Clear cart upon triggering payment request
-            updateCartStore([]);
-            renderCart();
+            const checkoutRequestId = result.data?.CheckoutRequestID;
+            if (!checkoutRequestId) throw new Error("M-Pesa did not return a payment request ID.");
+
+            statusMsg.className = "mt-3 text-xs text-center font-semibold text-amber-800 block";
+            statusMsg.textContent = "Prompt sent. Approve the payment on your phone to continue.";
+            const payment = await waitForPayment(checkoutRequestId);
+
+            if (payment.status === "paid") {
+              statusMsg.className = "mt-3 text-xs text-center font-semibold text-emerald-700 block";
+              statusMsg.textContent = "Payment confirmed. Thank you for your order.";
+              updateCartStore([]);
+              renderCart();
+            } else if (payment.status === "failed") {
+              statusMsg.className = "mt-3 text-xs text-center font-semibold text-red-600 block";
+              statusMsg.textContent = payment.description || "Payment was not completed. Your cart is unchanged.";
+            } else {
+              statusMsg.className = "mt-3 text-xs text-center font-semibold text-amber-800 block";
+              statusMsg.textContent = "Still waiting for confirmation. Your cart is unchanged; check your phone.";
+            }
           } else {
             throw new Error(result.message || "Failed to send M-Pesa prompt.");
           }
@@ -218,9 +240,8 @@
           btn.classList.remove("opacity-60", "cursor-not-allowed");
         }
       } else {
-        alert("Redirecting to Card Payment Gateway...");
-        updateCartStore([]);
-        renderCart();
+        statusMsg.className = "mt-3 text-xs text-center font-semibold text-amber-800 block";
+        statusMsg.textContent = "Card payments are not configured. Select M-Pesa Express to continue.";
       }
     }
 
