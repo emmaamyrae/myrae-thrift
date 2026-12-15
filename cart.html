@@ -73,7 +73,11 @@
   <script src="js/header-footer.js"></script>
 
   <script>
-    const BACKEND_API_URL = `${(window.MYRAE_API_URL || "http://localhost:3000").replace(/\/+$/, "")}/api/stkpush`;
+    const isLocalHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+    const defaultApiUrl = isLocalHost
+      ? `${window.location.protocol}//${window.location.hostname}:3000`
+      : window.location.origin;
+    const BACKEND_API_URL = `${(window.MYRAE_API_URL || defaultApiUrl).replace(/\/+$/, "")}/api/stkpush`;
 
     // Safe retrieval of cart items from local storage
     function fetchCart() {
@@ -233,8 +237,11 @@
         } catch (error) {
           console.error("M-Pesa Checkout Error:", error);
           statusMsg.className = "mt-3 text-xs text-center font-semibold text-red-600 block";
-          statusMsg.textContent = error.message || "Error connecting to M-Pesa server.";
-          alert("Error: " + (error.message || "Could not trigger M-Pesa payment. Ensure backend is running on port 3000."));
+          const message = error instanceof TypeError
+            ? `Could not connect to the payment server at ${BACKEND_API_URL}. Check that the backend is running and the API URL/CORS settings are correct.`
+            : error.message || "Error connecting to M-Pesa server.";
+          statusMsg.textContent = message;
+          alert("Error: " + message);
         } finally {
           btn.disabled = false;
           btn.classList.remove("opacity-60", "cursor-not-allowed");

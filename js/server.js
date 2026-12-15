@@ -9,10 +9,15 @@ const { PRODUCTS_DATA } = require('./products');
 
 const app = express();
 app.use(express.json({ limit: '10kb' }));
-const allowedOrigins = (process.env.FRONTEND_ORIGIN || 'http://localhost:5500,http://127.0.0.1:5500')
+const allowedOrigins = (process.env.FRONTEND_ORIGIN || 'http://localhost,http://127.0.0.1,http://localhost:5500,http://127.0.0.1:5500')
   .split(',')
   .map(origin => origin.trim());
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors({
+  origin(origin, callback) {
+    const isLocalOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || '');
+    callback(null, !origin || allowedOrigins.includes(origin) || isLocalOrigin);
+  }
+}));
 
 const {
   DARAJA_CONSUMER_KEY,

@@ -1,0 +1,24 @@
+
+{
+  "name": "MyraeThrift",
+  "short_name": "Myrae",
+  "description": "Shop your favourite thrift fashion at MyraeThrift.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ff7900",
+  "icons": [
+    {
+      "src": "./IMAGES/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./IMAGES/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

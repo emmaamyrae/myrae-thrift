@@ -7,6 +7,19 @@
   </title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="css/styles.css">
+
+
+<link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#ff7900">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MyraeThrift">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="IMAGES/icon-192.png">
+
 </head>
 <body class="bg-amber-50/30 text-amber-950 min-h-screen flex flex-col justify-between">
 
@@ -48,5 +61,20 @@
   <script src="js/products.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/header-footer.js"></script>
+
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("./service-worker.js")
+        .then(registration => {
+          console.log("MyraeThrift Service Worker registered:", registration.scope);
+        })
+        .catch(error => {
+          console.error("Service Worker registration failed:", error);
+        });
+    });
+  }
+</script>
 </body>
 </html>
