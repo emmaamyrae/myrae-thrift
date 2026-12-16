@@ -73,6 +73,7 @@
   <script src="js/header-footer.js"></script>
 
   <script>
+    window.MYRAE_API_URL = "https://YOUR-RENDER-SERVICE.onrender.com";
     const isLocalHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
     const defaultApiUrl = isLocalHost
       ? `${window.location.protocol}//${window.location.hostname}:3000`
