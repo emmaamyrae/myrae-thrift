@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: myrae-thrift-api
+    runtime: node
+    buildCommand: npm --prefix js install
+    startCommand: npm --prefix js start
+    healthCheckPath: /
+    envVars:
+      - key: DARAJA_ENV
+        value: sandbox
+      - key: FRONTEND_ORIGIN
+        value: https://emmaamyrae.github.io
+      - key: DARAJA_CONSUMER_KEY
+        sync: false
+      - key: DARAJA_CONSUMER_SECRET
+        sync: false
+      - key: DARAJA_SHORTCODE
+        sync: false
+      - key: DARAJA_PASSKEY
+        sync: false
+      - key: DARAJA_CALLBACK_URL
+        sync: false
+      - key: DARAJA_CALLBACK_TOKEN
+        sync: false

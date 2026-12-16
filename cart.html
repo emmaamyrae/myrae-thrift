@@ -76,8 +76,25 @@
     const isLocalHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
     const defaultApiUrl = isLocalHost
       ? `${window.location.protocol}//${window.location.hostname}:3000`
-      : window.location.origin;
-    const BACKEND_API_URL = `${(window.MYRAE_API_URL || defaultApiUrl).replace(/\/+$/, "")}/api/stkpush`;
+      : "";
+    const BACKEND_API_URL = window.MYRAE_API_URL
+      ? `${window.MYRAE_API_URL.replace(/\/+$/, "")}/api/stkpush`
+      : defaultApiUrl
+        ? `${defaultApiUrl}/api/stkpush`
+        : "";
+
+    async function readJsonResponse(response) {
+      const text = await response.text();
+      try {
+        return text ? JSON.parse(text) : {};
+      } catch (error) {
+        throw new Error(
+          response.headers.get("content-type")?.includes("text/html")
+            ? "The payment API was not found. M-Pesa checkout requires a deployed backend server."
+            : "The payment server returned an invalid response."
+        );
+      }
+    }
 
     // Safe retrieval of cart items from local storage
     function fetchCart() {
@@ -150,10 +167,13 @@
     }
 
     async function waitForPayment(checkoutRequestId) {
+      if (!BACKEND_API_URL) {
+        throw new Error("M-Pesa checkout is unavailable until the payment backend is configured.");
+      }
       for (let attempt = 0; attempt < 30; attempt += 1) {
         await new Promise(resolve => setTimeout(resolve, 2000));
         const response = await fetch(`${BACKEND_API_URL}/${encodeURIComponent(checkoutRequestId)}`);
-        const result = await response.json();
+        const result = await readJsonResponse(response);
         if (result.status === "paid" || result.status === "failed") return result;
       }
       return { status: "pending" };
@@ -171,6 +191,13 @@
       const btn = document.getElementById("checkout-btn");
 
       if (selectedMethod === "mpesa") {
+        if (!BACKEND_API_URL) {
+          statusMsg.className = "mt-3 text-xs text-center font-semibold text-red-600 block";
+          statusMsg.textContent = "M-Pesa checkout is unavailable here. The payment backend server has not been configured.";
+          alert("Error: M-Pesa checkout is unavailable because the payment backend server has not been configured.");
+          return;
+        }
+
         const rawPhone = document.getElementById("mpesa-phone").value;
         if (!rawPhone.trim()) {
           statusMsg.className = "mt-3 text-xs text-center font-semibold text-red-600 block";
@@ -209,7 +236,7 @@
             })
           });
 
-          const result = await response.json();
+          const result = await readJsonResponse(response);
 
           if (response.ok && result.success) {
             const checkoutRequestId = result.data?.CheckoutRequestID;

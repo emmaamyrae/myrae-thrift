@@ -1,4 +1,4 @@
-const CACHE_NAME = "myraethrift-v2";
+const CACHE_NAME = "myraethrift-v3";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
@@ -37,6 +37,7 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
+  if (new URL(event.request.url).pathname.startsWith("/api/")) return;
 
   event.respondWith(
     caches.match(event.request).then(cachedResponse => {
